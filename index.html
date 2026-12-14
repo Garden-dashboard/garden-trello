@@ -1303,7 +1303,15 @@ setInterval(function(){
   }).catch(function(){});
 }, 10000);
 
-if (S.token) start(); else $("#login").classList.remove("hidden");
+// Ofis (ofis.olimpgarden.uz) ichidan ochilganda: #sso=ruxsatnoma bilan login so'ramasdan kirish
+(function(){
+  var sm = location.hash.match(/[#&]sso=([^&]+)/);
+  if (!sm) { if (S.token) start(); else $("#login").classList.remove("hidden"); return; }
+  history.replaceState(null, "", location.pathname + location.search);
+  api("POST", "/sso", { ticket: decodeURIComponent(sm[1]) }).then(function(j){
+    S.token = j.token; try { localStorage.setItem("gt_token", j.token); } catch (e) {}
+  }).catch(function(){}).then(function(){ if (S.token) start(); else $("#login").classList.remove("hidden"); });
+})();
 })();
 </script>
 </body>
